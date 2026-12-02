@@ -251,3 +251,39 @@ h2 {
     max-height: 90dvh;
   }
 }
+
+/* 条款判断与证据回看 */
+.scan-form {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 0 0 16px;
+}
+.scan-form h3 { margin: 0 0 10px; font-size: 15px; }
+.scan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.scan-form textarea,
+.create-field textarea {
+  width: 100%;
+  font: inherit;
+  border: 1px solid #9eafa4;
+  border-radius: 6px;
+  padding: 8px;
+  resize: vertical;
+}
+.scan-message { font-size: 13px; color: #175849; align-self: center; }
+.modal-hint { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
+.determination { padding: 8px 4px 12px; }
+.determination-head { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 10px; font-size: 13px; }
+.clause-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px; background: #fbfcfa; }
+.clause-card h4 { margin: 0 0 8px; font-size: 14px; }
+.clause-card dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; margin: 0 0 8px; font-size: 13px; }
+.clause-card dt { color: var(--muted); }
+.clause-card dd { margin: 0; white-space: pre-wrap; }
+.adopted-text { background: #eef3ea; border-radius: 6px; padding: 6px 8px; font-family: "IBM Plex Mono", monospace; font-size: 12px; }
+.evidence-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+.evidence-table th,
+.evidence-table td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+.evidence-table td:last-child { max-width: 320px; }
+.determination details { font-size: 13px; }
+.determination summary { cursor: pointer; color: var(--brand); }

@@ -26,7 +26,7 @@ export async function listEntries(
 export async function createEntry(
   key: string,
   values: Record<string, string>,
-): Promise<ActionResult> {
+): Promise<ActionResult & { entry?: EntryRow }> {
   const response = await request(`/api/${key}`, {
     method: 'POST',
     body: JSON.stringify({ values }),
@@ -38,10 +38,11 @@ export async function runAction(
   key: string,
   id: number,
   action: string,
-): Promise<ActionResult> {
+  values: Record<string, string> = {},
+): Promise<ActionResult & { entry?: EntryRow }> {
   const response = await request(`/api/${key}/${id}/actions`, {
     method: 'POST',
-    body: JSON.stringify({ action }),
+    body: JSON.stringify({ action, values }),
   })
   return await response.json()
 }

@@ -15,6 +15,12 @@ class BaseModuleService:
     ACTION_RULES: dict[str, str] = {}
     NEGATIVE_ACTIONS: list[str] = []
     ACTION_HOLD = None
+    # 除状态流转外、需要额外收集输入的动作；资源路由会把值原样交给服务。
+    ACTION_INPUTS: dict[str, list[str]] = {}
+    # 内部证据/判定字段：仍需返回给业务服务，但不通过列表/详情接口暴露。
+    INTERNAL_PREFIX = "_"
+    # 明确允许对外展示的内部字段（前端用于串联风险与建议）。
+    PUBLIC_INTERNAL_FIELDS = ("_determination", "_risk_id")
 
     def list_entries(
         self,
@@ -44,6 +50,16 @@ class BaseModuleService:
     def get_entry(self, entry_id: int) -> dict[str, Any] | None:
         return store.find(self.MODULE, entry_id)
 
+    def public_entry(self, entry: dict[str, Any] | None) -> dict[str, Any] | None:
+        """接口返回前剥离内部字段，但保留前端需要的判定快照。"""
+        if entry is None:
+            return None
+        visible = {k: v for k, v in entry.items() if not k.startswith(self.INTERNAL_PREFIX)}
+        for field in self.PUBLIC_INTERNAL_FIELDS:
+            if entry.get(field) is not None:
+                visible[field] = entry[field]
+        return visible
+
     def create_entry(self, values: dict[str, Any]) -> tuple[dict[str, Any] | None, list[str]]:
         with store.edit(self.MODULE):
             return self._create_entry(values)
@@ -64,11 +80,21 @@ class BaseModuleService:
         rows.append(entry)
         return entry, []
 
-    def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+    def run_action(
+        self,
+        entry_id: int,
+        action: str,
+        values: dict[str, Any] | None = None,
+    ) -> tuple[dict[str, Any] | None, str]:
         with store.edit(self.MODULE):
-            return self._run_action(entry_id, action)
+            return self._run_action(entry_id, action, values)
 
-    def _run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+    def _run_action(
+        self,
+        entry_id: int,
+        action: str,
+        values: dict[str, Any] | None = None,
+    ) -> tuple[dict[str, Any] | None, str]:
         entry = store.find(self.MODULE, entry_id)
         if entry is None:
             return None, f"{self.ENTITY} {entry_id} 不存在或已归档"
